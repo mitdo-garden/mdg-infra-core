@@ -1,6 +1,6 @@
 # prd subnets inside the shared VPC (created by environments/dev).
 module "subnets" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-subnets?ref=v0.3.0"
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-subnets?ref=v0.4.0"
 
   providers = { aws = aws.prd }
 
@@ -11,7 +11,7 @@ module "subnets" {
 }
 
 module "ssm_parameters" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=v0.3.0"
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=v0.4.0"
 
   providers = { aws = aws.prd }
 
