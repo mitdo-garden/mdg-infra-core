@@ -1,0 +1,33 @@
+# Calls the central workflow. Change the logic in mitdo-garden/mdg-github-workflow-central.
+name: terraform
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      destroy:
+        description: Destroy (none = normal plan and apply)
+        type: choice
+        default: none
+        options:
+          - none
+          - shared
+          - dev
+          - prd
+          - all
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write # prd approval issue
+
+jobs:
+  terraform:
+    uses: mitdo-garden/mdg-github-workflow-central/.github/workflows/terraform.yml@v1
+    with:
+      envs: '["shared","dev","prd"]'
+      destroy: ${{ inputs.destroy != 'none' && inputs.destroy || '' }}
+    secrets:
+      modules_ssh_key: ${{ secrets.MODULES_SSH_KEY }}
