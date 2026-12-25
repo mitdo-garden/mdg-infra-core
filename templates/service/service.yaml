@@ -1,5 +1,5 @@
 # How the app runs. The version comes from the git tag, e.g. 1.0.0.
-cluster: mitdo # which ECS cluster to run in; see clusters.yaml in mdg-infra-core
+cluster: ${cluster} # which ECS cluster to run in; see clusters.yaml in mdg-infra-core
 port: 8080 # remove for a worker that takes no HTTP traffic
 health_check: /health # called by the load balancer
 # Optional: a command run inside the container, exit 0 = healthy. Useful for workers.

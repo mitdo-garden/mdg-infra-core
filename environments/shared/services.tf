@@ -6,6 +6,10 @@ locals {
     trimsuffix(f, ".yaml") => yamldecode(file("${path.module}/../../services/${f}"))
   }
 
+  clusters = yamldecode(file("${path.module}/../../clusters.yaml"))
+  # "unset" when missing or blank, which the check below rejects
+  service_clusters = { for n, s in local.services : n => coalesce(try(s.cluster, null), "unset") }
+
   template = "${path.module}/../../templates/service"
   workflow = ".github/workflows/ci-cd.yml"
 }
@@ -18,6 +22,10 @@ resource "terraform_data" "service_names" {
     precondition {
       condition     = alltrue([for n in keys(local.services) : can(regex("^[a-z][a-z0-9-]{1,38}[a-z0-9]$", n)) && !startswith(n, "mdg-") && n != "common"])
       error_message = "Service names must be 3-40 lowercase letters, digits or hyphens, and not \"common\" or start with \"mdg-\"."
+    }
+    precondition {
+      condition     = alltrue([for c in values(local.service_clusters) : c != "unset" && contains(local.clusters, c)])
+      error_message = "Every file in services/ must set \"cluster\" to a name from clusters.yaml (${join(", ", local.clusters)}). Missing or unknown in: ${join(", ", [for n, c in local.service_clusters : n if c == "unset" || !contains(local.clusters, c)])}."
     }
     precondition {
       condition     = !anytrue(flatten([for a in keys(local.services) : [for b in keys(local.services) : startswith(b, "${a}-")]]))
@@ -34,7 +42,13 @@ module "service_repo" {
   description = try(each.value.description, "")
 
   # starter files: written once, then owned by the developers
-  files = { for f in fileset(local.template, "**") : f => file("${local.template}/${f}") if f != local.workflow }
+  files = {
+    for f in fileset(local.template, "**") : f => (
+      f == "service.yaml"
+      ? templatefile("${local.template}/${f}", { cluster = local.service_clusters[each.key] })
+      : file("${local.template}/${f}")
+    ) if f != local.workflow
+  }
 
   central_workflow_repo = "mitdo-garden/mdg-github-workflow-central"
 
