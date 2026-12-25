@@ -31,12 +31,17 @@ module "endpoints" {
   }
 }
 
+locals {
+  clusters = toset(yamldecode(file("${path.module}/../../clusters.yaml")))
+}
+
 module "ecs" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ecs?ref=${var.modules_version}"
+  for_each = local.clusters
+  source   = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ecs?ref=${var.modules_version}"
 
   providers = { aws = aws.prd }
 
-  name                      = "mdg-prd-mitdo-cluster"
+  name                      = "mdg-prd-${each.key}-cluster"
   default_capacity_provider = "FARGATE"
 }
 
@@ -57,7 +62,7 @@ module "ssm_parameters" {
 
   providers = { aws = aws.prd }
 
-  parameters = {
+  parameters = merge({
     "/mdg/common/prd/vpc/vpc_id" = { value = module.subnets.vpc_id }
     "/mdg/common/prd/vpc/cidr"   = { value = module.subnets.vpc_cidr }
     "/mdg/common/prd/vpc/public_subnet_ids" = {
@@ -68,11 +73,21 @@ module "ssm_parameters" {
       value = join(",", module.subnets.private_subnet_ids)
       type  = "StringList"
     }
-    "/mdg/common/prd/ecs/cluster_name" = { value = module.ecs.cluster_name }
-    "/mdg/common/prd/ecs/cluster_arn"  = { value = module.ecs.cluster_arn }
+    "/mdg/common/prd/ecs/cluster_name" = { value = module.ecs["mitdo"].cluster_name }
+    "/mdg/common/prd/ecs/cluster_arn"  = { value = module.ecs["mitdo"].cluster_arn }
 
     "/mdg/common/prd/alb/listener_arn"      = { value = module.alb.listener_arn }
     "/mdg/common/prd/alb/security_group_id" = { value = module.alb.security_group_id }
     "/mdg/common/prd/alb/domain"            = { value = module.alb.domain }
-  }
+    },
+
+    # one per cluster, read by the ecs-service module
+    { for name, cluster in module.ecs : "/mdg/common/prd/ecs/clusters/${name}" => { value = cluster.cluster_arn } },
+  )
+}
+
+# the cluster existed before clusters.yaml
+moved {
+  from = module.ecs
+  to   = module.ecs["mitdo"]
 }
