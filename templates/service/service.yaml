@@ -1,6 +1,8 @@
 # How the app runs. The version comes from the git tag, e.g. 1.0.0.
 port: 8080 # remove for a worker that takes no HTTP traffic
-health_check: /health
+health_check: /health # called by the load balancer
+# Optional: a command run inside the container, exit 0 = healthy. Useful for workers.
+container_health_check: python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/health', timeout=3)"
 cpu: 256 # 1024 = 1 vCPU
 memory: 512 # MB
 replicas: 1
