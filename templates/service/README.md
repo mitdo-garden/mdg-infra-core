@@ -4,8 +4,8 @@
 | --- | --- |
 | `src/`, `Dockerfile` | the app |
 | `service.yaml` | how it runs: port, size, replicas, environment variables, secrets |
-| `infra/main.tf` | the AWS resources it owns, from the platform's modules |
-| `infra/task_roles_definition.tf` | what the app may do in AWS |
+| `.infra/main.tf` | the AWS resources it owns, from the platform's modules |
+| `.infra/task_roles_definition.tf` | what the app may do in AWS |
 
 ## Deploy
 

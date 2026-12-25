@@ -11,7 +11,7 @@ import boto3
 MAX_BODY = 100_000  # bytes
 
 sqs = boto3.client("sqs")
-QUEUE_URL = os.environ["ORDERS_QUEUE_URL"]  # set by infra/main.tf
+QUEUE_URL = os.environ["ORDERS_QUEUE_URL"]  # set by .infra/main.tf
 
 
 class Handler(BaseHTTPRequestHandler):
