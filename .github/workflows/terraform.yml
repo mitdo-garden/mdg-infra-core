@@ -31,3 +31,4 @@ jobs:
       destroy: ${{ inputs.destroy != 'none' && inputs.destroy || '' }}
     secrets:
       modules_ssh_key: ${{ secrets.MODULES_SSH_KEY }}
+      platform_github_token: ${{ secrets.PLATFORM_GITHUB_TOKEN }}

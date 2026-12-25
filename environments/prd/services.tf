@@ -21,3 +21,14 @@ module "task_role" {
   name                 = "mdg-prd-${each.key}-task"
   permissions_boundary = module.task_boundary.arn
 }
+
+# What the pipeline of each service uses to deploy to prd
+module "deploy_role" {
+  source   = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//service-deploy-role?ref=${var.modules_version}"
+  for_each = local.services
+
+  providers = { aws = aws.prd }
+
+  service = each.key
+  env     = "prd"
+}

@@ -1,0 +1,15 @@
+# How the app runs. The version comes from the git tag, e.g. 1.0.0.
+port: 8080 # remove for a worker that takes no HTTP traffic
+health_check: /health
+cpu: 256 # 1024 = 1 vCPU
+memory: 512 # MB
+replicas: 1
+
+env:
+  LOG_LEVEL: info
+
+secrets: [] # names only; values live in Parameter Store: /mdg/<service>/<env>/<name>
+
+environments: # only what differs from the values above
+  prd:
+    replicas: 2
