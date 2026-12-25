@@ -7,10 +7,10 @@ module "subnets" {
   vpc_name        = "mdg"
   env             = "prd"
   public_netnums  = [2, 3]
-  private_netnums = [12, 13]
+  private_netnums = [12, 13, 14] # the third one is in zone c, for the TiDB endpoint
 }
 
-# Private connection to the prd TiDB Cloud cluster
+# Private connection to TiDB Cloud. dev shares it, as both use the same VPC.
 module "endpoints" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-endpoints?ref=${var.modules_version}"
 
@@ -18,8 +18,8 @@ module "endpoints" {
 
   name            = "mdg-prd"
   vpc_id          = module.subnets.vpc_id
-  subnet_ids      = module.subnets.private_subnet_ids
-  interface_ports = [4000] # TiDB
+  subnet_ids      = [module.subnets.private_subnet_ids[2]] # the service is only in zone c
+  interface_ports = [4000]                                 # TiDB
 
   endpoints = {
     tidb = {

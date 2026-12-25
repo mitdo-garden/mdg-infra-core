@@ -21,27 +21,6 @@ module "subnets" {
   private_netnums = [10, 11]
 }
 
-# Private connection to the dev TiDB Cloud cluster
-module "endpoints" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-endpoints?ref=${var.modules_version}"
-
-  providers = { aws = aws.dev }
-
-  name            = "mdg-dev"
-  vpc_id          = module.subnets.vpc_id
-  subnet_ids      = module.subnets.private_subnet_ids
-  interface_ports = [4000] # TiDB
-
-  endpoints = {
-    tidb = {
-      type         = "Interface"
-      service_name = "com.amazonaws.vpce.eu-central-1.vpce-svc-02eb71b825ce1831f"
-      region       = var.region
-      private_dns  = true
-    }
-  }
-}
-
 module "ssm_parameters" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
