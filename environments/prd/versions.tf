@@ -19,7 +19,7 @@ terraform {
 
 provider "aws" {
   alias               = "prd"
-  region              = "eu-west-1"
+  region              = "eu-central-1"
   allowed_account_ids = ["276084501312"]
 
   default_tags {
