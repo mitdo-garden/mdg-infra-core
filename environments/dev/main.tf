@@ -26,7 +26,8 @@ module "ecs" {
 
   providers = { aws = aws.dev }
 
-  name = "mdg-dev-mitdo-cluster"
+  name                      = "mdg-dev-mitdo-cluster"
+  default_capacity_provider = "FARGATE_SPOT" # cheaper, but tasks can be interrupted
 }
 
 module "ssm_parameters" {

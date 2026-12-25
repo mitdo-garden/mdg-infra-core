@@ -36,7 +36,8 @@ module "ecs" {
 
   providers = { aws = aws.prd }
 
-  name = "mdg-prd-mitdo-cluster"
+  name                      = "mdg-prd-mitdo-cluster"
+  default_capacity_provider = "FARGATE"
 }
 
 module "ssm_parameters" {
