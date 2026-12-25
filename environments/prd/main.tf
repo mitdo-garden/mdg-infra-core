@@ -31,6 +31,14 @@ module "endpoints" {
   }
 }
 
+module "ecs" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ecs?ref=${var.modules_version}"
+
+  providers = { aws = aws.prd }
+
+  name = "mdg-prd-mitdo-cluster"
+}
+
 module "ssm_parameters" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
@@ -47,5 +55,7 @@ module "ssm_parameters" {
       value = join(",", module.subnets.private_subnet_ids)
       type  = "StringList"
     }
+    "/mdg/common/prd/ecs/cluster_name" = { value = module.ecs.cluster_name }
+    "/mdg/common/prd/ecs/cluster_arn"  = { value = module.ecs.cluster_arn }
   }
 }

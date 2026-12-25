@@ -21,6 +21,14 @@ module "subnets" {
   private_netnums = [10, 11]
 }
 
+module "ecs" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ecs?ref=${var.modules_version}"
+
+  providers = { aws = aws.dev }
+
+  name = "mdg-dev-mitdo-cluster"
+}
+
 module "ssm_parameters" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
@@ -37,5 +45,7 @@ module "ssm_parameters" {
       value = join(",", module.subnets.private_subnet_ids)
       type  = "StringList"
     }
+    "/mdg/common/dev/ecs/cluster_name" = { value = module.ecs.cluster_name }
+    "/mdg/common/dev/ecs/cluster_arn"  = { value = module.ecs.cluster_arn }
   }
 }
