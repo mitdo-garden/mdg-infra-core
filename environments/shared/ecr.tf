@@ -1,6 +1,6 @@
-# Central Amazon ECR. Add one name per service.
+# Central Amazon ECR: one repository per file in services/.
 locals {
-  repositories  = ["mdg/sample-app"]
+  repositories  = [for f in fileset("${path.module}/../../services", "*.yaml") : "mdg/${trimsuffix(f, ".yaml")}"]
   pull_accounts = ["276084501312"] # dev and prd
 }
 

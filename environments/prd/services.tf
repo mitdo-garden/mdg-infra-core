@@ -1,0 +1,23 @@
+# Task roles for the services listed in services/. Each service adds its own permissions.
+locals {
+  services = toset([for f in fileset("${path.module}/../../services", "*.yaml") : trimsuffix(f, ".yaml")])
+}
+
+# prd services can never reach beyond this, whatever permissions they add
+module "task_boundary" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//task-boundary?ref=${var.modules_version}"
+
+  providers = { aws = aws.prd }
+
+  env = "prd"
+}
+
+module "task_role" {
+  source   = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//task-role?ref=${var.modules_version}"
+  for_each = local.services
+
+  providers = { aws = aws.prd }
+
+  name                 = "mdg-prd-${each.key}-task"
+  permissions_boundary = module.task_boundary.arn
+}

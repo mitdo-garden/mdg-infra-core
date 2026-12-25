@@ -7,7 +7,7 @@ variable "region" {
 # Tag of mdg-infra-terraform-modules used by every module in prd. Change it here to upgrade.
 variable "modules_version" {
   type    = string
-  default = "v0.6.0"
+  default = "v0.8.0"
   const   = true # allows use in module sources
 }
 

@@ -30,6 +30,18 @@ module "ecs" {
   default_capacity_provider = "FARGATE_SPOT" # cheaper, but tasks can be interrupted
 }
 
+# Internal load balancer for the HTTP services: http://<service>.dev.mdg.internal
+module "alb" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//alb?ref=${var.modules_version}"
+
+  providers = { aws = aws.dev }
+
+  name       = "mdg-dev"
+  vpc_id     = module.subnets.vpc_id
+  subnet_ids = module.subnets.private_subnet_ids
+  domain     = "dev.mdg.internal"
+}
+
 module "ssm_parameters" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
@@ -48,5 +60,9 @@ module "ssm_parameters" {
     }
     "/mdg/common/dev/ecs/cluster_name" = { value = module.ecs.cluster_name }
     "/mdg/common/dev/ecs/cluster_arn"  = { value = module.ecs.cluster_arn }
+
+    "/mdg/common/dev/alb/listener_arn"      = { value = module.alb.listener_arn }
+    "/mdg/common/dev/alb/security_group_id" = { value = module.alb.security_group_id }
+    "/mdg/common/dev/alb/domain"            = { value = module.alb.domain }
   }
 }
