@@ -6,19 +6,16 @@ on:
   push:
     branches: [main]
     tags: ["*.*.*"] # a version, e.g. 1.0.0: deploys to dev, then to prd after approval
-  workflow_dispatch:
+  workflow_dispatch: # deploys an existing version again, e.g. to go back
     inputs:
-      action:
-        type: choice
-        options: [deploy, destroy]
-        default: deploy
       env:
         type: choice
         options: [all, dev, prd]
         default: all
       version:
-        description: Existing version to deploy, e.g. 1.0.0 (not needed for destroy)
+        description: Existing version, e.g. 1.0.0
         type: string
+        required: true
 
 permissions:
   contents: read
