@@ -11,6 +11,7 @@ resource "aws_ecr_repository" "this" {
 
   name                 = each.value
   image_tag_mutability = "IMMUTABLE"
+  force_delete         = true # removing a service, or destroying shared, also deletes its images
 
   image_scanning_configuration {
     scan_on_push = true
