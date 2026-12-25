@@ -1,6 +1,6 @@
 # prd subnets inside the shared VPC (created by environments/dev).
 module "subnets" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-subnets?ref=v0.4.0"
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-subnets?ref=${var.modules_version}"
 
   providers = { aws = aws.prd }
 
@@ -10,8 +10,29 @@ module "subnets" {
   private_netnums = [12, 13]
 }
 
+# Private connection to the prd TiDB Cloud cluster
+module "endpoints" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-endpoints?ref=${var.modules_version}"
+
+  providers = { aws = aws.prd }
+
+  name            = "mdg-prd"
+  vpc_id          = module.subnets.vpc_id
+  subnet_ids      = module.subnets.private_subnet_ids
+  interface_ports = [4000] # TiDB
+
+  endpoints = {
+    tidb = {
+      type         = "Interface"
+      service_name = "com.amazonaws.vpce.eu-central-1.vpce-svc-02eb71b825ce1831f"
+      region       = var.region
+      private_dns  = true
+    }
+  }
+}
+
 module "ssm_parameters" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=v0.4.0"
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
   providers = { aws = aws.prd }
 

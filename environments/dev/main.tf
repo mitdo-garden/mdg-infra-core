@@ -1,7 +1,7 @@
 # The one VPC used by dev and prd, plus the dev subnets.
 # prd adds its own subnets to this VPC (environments/prd), so changes here can affect prd.
 module "vpc" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc?ref=v0.4.0"
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc?ref=${var.modules_version}"
 
   providers = { aws = aws.dev }
 
@@ -10,7 +10,7 @@ module "vpc" {
 }
 
 module "subnets" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-subnets?ref=v0.4.0"
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-subnets?ref=${var.modules_version}"
 
   providers  = { aws = aws.dev }
   depends_on = [module.vpc] # the VPC must exist before it can be looked up
@@ -21,8 +21,29 @@ module "subnets" {
   private_netnums = [10, 11]
 }
 
+# Private connection to the dev TiDB Cloud cluster
+module "endpoints" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//vpc-endpoints?ref=${var.modules_version}"
+
+  providers = { aws = aws.dev }
+
+  name            = "mdg-dev"
+  vpc_id          = module.subnets.vpc_id
+  subnet_ids      = module.subnets.private_subnet_ids
+  interface_ports = [4000] # TiDB
+
+  endpoints = {
+    tidb = {
+      type         = "Interface"
+      service_name = "com.amazonaws.vpce.eu-central-1.vpce-svc-02eb71b825ce1831f"
+      region       = var.region
+      private_dns  = true
+    }
+  }
+}
+
 module "ssm_parameters" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=v0.4.0"
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
   providers = { aws = aws.dev }
 
