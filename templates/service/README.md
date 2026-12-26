@@ -21,4 +21,4 @@
 
 **Go back to an older version:** Actions > ci-cd > Run workflow, with that version.
 
-From inside the VPC the service is at `http://<repo name>.dev.mdg.internal` and `http://<repo name>.prd.mdg.internal`.
+The paths in `public_paths` (`service.yaml`) are served at `https://api-dev.mitdo.cloud` and `https://api.mitdo.cloud`.

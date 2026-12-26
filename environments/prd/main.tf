@@ -45,18 +45,6 @@ module "ecs" {
   default_capacity_provider = "FARGATE"
 }
 
-# Internal load balancer for the HTTP services: http://<service>.prd.mdg.internal
-module "alb" {
-  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//alb?ref=${var.modules_version}"
-
-  providers = { aws = aws.prd }
-
-  name       = "mdg-prd"
-  vpc_id     = module.subnets.vpc_id
-  subnet_ids = module.subnets.private_subnet_ids
-  domain     = "prd.mdg.internal"
-}
-
 # Public load balancer: https://api.mitdo.cloud. Services choose their paths with public_paths in service.yaml.
 module "public_alb" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//public-alb?ref=${var.modules_version}"
@@ -92,10 +80,6 @@ module "ssm_parameters" {
     }
     "/mdg/common/prd/ecs/cluster_name" = { value = module.ecs["mitdo"].cluster_name }
     "/mdg/common/prd/ecs/cluster_arn"  = { value = module.ecs["mitdo"].cluster_arn }
-
-    "/mdg/common/prd/alb/listener_arn"      = { value = module.alb.listener_arn }
-    "/mdg/common/prd/alb/security_group_id" = { value = module.alb.security_group_id }
-    "/mdg/common/prd/alb/domain"            = { value = module.alb.domain }
 
     "/mdg/common/prd/public_alb/listener_arn"      = { value = module.public_alb.listener_arn }
     "/mdg/common/prd/public_alb/security_group_id" = { value = module.public_alb.security_group_id }
