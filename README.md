@@ -6,7 +6,7 @@ This repo was created and seeded by `mdg-infra-bootstrap`.
 | Folder | Contents |
 | --- | --- |
 | `environments/shared` | Amazon ECR, in the shared account |
-| `environments/dev` | the VPC shared with prd (internet gateway, NAT, route tables), dev subnets |
+| `environments/dev` | the VPC shared with prd (internet gateway, NAT, route tables), dev subnets, public load balancer for `https://api-dev.mitdo.cloud` |
 | `environments/prd` | prd subnets in the same VPC, public load balancer for `https://api.mitdo.cloud` |
 
 `dev` and `prd` use the same AWS account. VPC details are published to SSM under `/mdg/common/<env>/vpc/*`.

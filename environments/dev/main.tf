@@ -47,6 +47,23 @@ module "alb" {
   domain     = "dev.mdg.internal"
 }
 
+# Public load balancer: https://api-dev.mitdo.cloud. Services choose their paths with public_paths in service.yaml.
+module "public_alb" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//public-alb?ref=${var.modules_version}"
+
+  providers = { aws = aws.dev }
+
+  name       = "mdg-dev-public"
+  vpc_id     = module.subnets.vpc_id
+  subnet_ids = module.subnets.public_subnet_ids
+  domain     = "api-dev.mitdo.cloud"
+}
+
+# The CNAME record "api-dev" in Hostinger must point here
+output "public_alb_dns_name" {
+  value = module.public_alb.dns_name
+}
+
 module "ssm_parameters" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
@@ -69,6 +86,9 @@ module "ssm_parameters" {
     "/mdg/common/dev/alb/listener_arn"      = { value = module.alb.listener_arn }
     "/mdg/common/dev/alb/security_group_id" = { value = module.alb.security_group_id }
     "/mdg/common/dev/alb/domain"            = { value = module.alb.domain }
+
+    "/mdg/common/dev/public_alb/listener_arn"      = { value = module.public_alb.listener_arn }
+    "/mdg/common/dev/public_alb/security_group_id" = { value = module.public_alb.security_group_id }
     },
 
     # one per cluster, read by the ecs-service module
