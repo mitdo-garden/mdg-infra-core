@@ -118,6 +118,21 @@ curl -s -o /dev/null -w '%{http_code}\n' https://api.mitdo.cloud/tempos         
 Then sign in at `https://mitdo.cloud`, open a tempo and play an attachment. Check that dev still works, and that nothing named
 `mdg-prd-*` is left in the old place. Correct the region in the READMEs of both services.
 
+## If a run gets stuck
+
+- **`Still destroying...` on a security group:** another security group still refers to it, usually one of a service. Remove
+  or redeploy that service. Do not cancel the run: Terraform keeps trying for a while.
+- **`Error acquiring the state lock`:** a run is still going, or it was cancelled and left its lock behind. Check in Actions
+  that no `mdg-infra-core` run is in progress and that the lock `ID` is the one in the error. Then delete only the lock file,
+  never `terraform.tfstate`, and re-run the failed jobs:
+
+  ```bash
+  aws s3 cp s3://mdg-org-terraform-infra-state-shared/core/<env>/terraform.tfstate.tflock - --profile src # shows the ID
+  aws s3 rm s3://mdg-org-terraform-infra-state-shared/core/<env>/terraform.tfstate.tflock --profile src
+  ```
+
+- **A deploy cannot find a modules version:** push the tag of `mdg-infra-terraform-modules` first, then re-run the failed jobs.
+
 ## Go back
 
 Until step 3, revert the commits. After step 3 the old prd is gone: put the old values back in every file of the table, then
