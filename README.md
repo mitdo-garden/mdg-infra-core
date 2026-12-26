@@ -20,3 +20,7 @@ shared runs first, then dev, then prd. Plans use a read-only role. Applies use a
 - **Prd:** if the plan has changes, the run opens an issue and waits 60 minutes.
   An approver (`PRD_APPROVERS` variable) comments `approve` or `deny`.
 - **Destroy:** Actions > terraform > Run workflow. Destroy `prd`, then `dev`, then `shared`, or choose `all`.
+
+## Runbooks
+
+- [Move prd to another region or account](docs/move-prd.md)
