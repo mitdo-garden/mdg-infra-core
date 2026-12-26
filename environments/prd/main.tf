@@ -6,7 +6,7 @@ module "subnets" {
 
   vpc_name        = "mdg"
   env             = "prd"
-  public_netnums  = [2, 3]
+  public_netnums  = [2, 3, 4]    # same zones as the private ones, so the public load balancer reaches every task
   private_netnums = [12, 13, 14] # the third one is in zone c, for the TiDB endpoint
 }
 
@@ -57,6 +57,23 @@ module "alb" {
   domain     = "prd.mdg.internal"
 }
 
+# Public load balancer: https://api.mitdo.cloud. Services choose their paths with public_paths in service.yaml.
+module "public_alb" {
+  source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//public-alb?ref=${var.modules_version}"
+
+  providers = { aws = aws.prd }
+
+  name       = "mdg-prd-public"
+  vpc_id     = module.subnets.vpc_id
+  subnet_ids = module.subnets.public_subnet_ids
+  domain     = "api.mitdo.cloud"
+}
+
+# The CNAME record "api" in Hostinger must point here
+output "public_alb_dns_name" {
+  value = module.public_alb.dns_name
+}
+
 module "ssm_parameters" {
   source = "git::https://github.com/mitdo-garden/mdg-infra-terraform-modules.git//ssm-parameters?ref=${var.modules_version}"
 
@@ -79,6 +96,9 @@ module "ssm_parameters" {
     "/mdg/common/prd/alb/listener_arn"      = { value = module.alb.listener_arn }
     "/mdg/common/prd/alb/security_group_id" = { value = module.alb.security_group_id }
     "/mdg/common/prd/alb/domain"            = { value = module.alb.domain }
+
+    "/mdg/common/prd/public_alb/listener_arn"      = { value = module.public_alb.listener_arn }
+    "/mdg/common/prd/public_alb/security_group_id" = { value = module.public_alb.security_group_id }
     },
 
     # one per cluster, read by the ecs-service module

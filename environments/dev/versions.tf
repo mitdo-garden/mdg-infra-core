@@ -7,7 +7,7 @@ variable "region" {
 # Tag of mdg-infra-terraform-modules used by every module in dev. Change it here to upgrade.
 variable "modules_version" {
   type    = string
-  default = "v0.13.0"
+  default = "v0.14.0"
   const   = true # allows use in module sources
 }
 
