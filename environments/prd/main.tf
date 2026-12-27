@@ -55,9 +55,9 @@ module "public_alb" {
   vpc_id     = module.subnets.vpc_id
   subnet_ids = module.subnets.public_subnet_ids
   domain     = "api.mitdo.cloud"
+  alias_name = "api.aws.mitdo.cloud" # the CNAME record "api" in Hostinger points here
 }
 
-# The CNAME record "api" in Hostinger must point here
 output "public_alb_dns_name" {
   value = module.public_alb.dns_name
 }

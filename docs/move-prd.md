@@ -14,7 +14,7 @@ before you approve it.
 | `mdg-infra-core/environments/shared/ecr.tf` | nothing | add the account to `pull_accounts` |
 | `mdg-github-workflow-central/config.json` | prd `region`, then move tag `v1` | also prd `account` |
 | `mdg-infra-bootstrap` | prd region | also `prd_account_id` in `variables.tf` |
-| Hostinger DNS | `api` CNAME to the new load balancer | also a new certificate record |
+| Hostinger DNS | nothing | a new certificate record, NS records and the `api` CNAME (step 5) |
 | auth-service, tempo-service | redeploy and enter the secrets again | same |
 
 The web UI does not change: it is in the shared account and calls `api.mitdo.cloud`.
@@ -95,7 +95,11 @@ Change these in `mdg-infra-core` and push them together:
 Approve prd. While it runs:
 
 1. The log shows `ADD THIS DNS RECORD`. Add it in Hostinger within 45 minutes, unless it is already there.
-2. When it finishes, point the `api` CNAME to `public_alb_dns_name` from the log.
+2. Same account: nothing to do, `api.aws.mitdo.cloud` follows the new load balancer.
+   New account: the zone `aws.mitdo.cloud` is in the old account, which prd can no longer reach. Before you push, create
+   a zone with another name in the new account, e.g. `aws-prd.mitdo.cloud`, in the same way as `environments/dns`. Add its NS
+   records in Hostinger and set `alias_name` in `environments/prd/main.tf` to `api.aws-prd.mitdo.cloud`. When the run
+   finishes, point the `api` CNAME to that name.
 
 ### 6. Deploy the services
 
