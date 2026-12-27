@@ -24,6 +24,6 @@ permissions:
 
 jobs:
   service:
-    uses: mitdo-garden/mdg-github-workflow-central/.github/workflows/deploy-service.yml@v1
+    uses: mitdo-garden/mdg-github-workflow-central/.github/workflows/deploy-ecs-service.yml@v1
     secrets:
       modules_ssh_key: ${{ secrets.MODULES_SSH_KEY }}
