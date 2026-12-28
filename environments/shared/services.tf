@@ -89,9 +89,9 @@ resource "github_repository_deploy_key" "modules" {
 resource "github_actions_secret" "modules_ssh_key" {
   for_each = local.services
 
-  repository      = module.service_repo[each.key].name
-  secret_name     = "MODULES_SSH_KEY"
-  plaintext_value = tls_private_key.modules.private_key_openssh
+  repository  = module.service_repo[each.key].name
+  secret_name = "MODULES_SSH_KEY"
+  value       = tls_private_key.modules.private_key_openssh
 }
 
 # Added last, so the first pipeline run finds everything in place
