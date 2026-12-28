@@ -1,6 +1,9 @@
 # Task roles for the services listed in services/. Each service adds its own permissions.
 locals {
-  services = toset([for f in fileset("${path.module}/../../services", "*.yaml") : trimsuffix(f, ".yaml")])
+  services = {
+    for s in [for f in fileset("${path.module}/../../services", "*.yaml") : yamldecode(file("${path.module}/../../services/${f}"))] :
+    s.name => s
+  }
 }
 
 # prd services can never reach beyond this, whatever permissions they add
@@ -29,6 +32,7 @@ module "deploy_role" {
 
   providers = { aws = aws.prd }
 
-  service = each.key
-  env     = "prd"
+  service  = each.key
+  env      = "prd"
+  workflow = "mdg-github-workflow-central/.github/workflows/${replace(each.value.workflow, "@", "@refs/tags/")}"
 }

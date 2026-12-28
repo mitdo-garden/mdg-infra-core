@@ -2,8 +2,8 @@
 # an ECR repository (ecr.tf) and a build role. dev and prd add its task and deploy roles.
 locals {
   services = {
-    for f in fileset("${path.module}/../../services", "*.yaml") :
-    trimsuffix(f, ".yaml") => yamldecode(file("${path.module}/../../services/${f}"))
+    for s in [for f in fileset("${path.module}/../../services", "*.yaml") : yamldecode(file("${path.module}/../../services/${f}"))] :
+    s.name => s
   }
 
   clusters = yamldecode(file("${path.module}/../../clusters.yaml"))
@@ -26,6 +26,11 @@ resource "terraform_data" "service_names" {
     precondition {
       condition     = alltrue([for c in values(local.service_clusters) : c != "unset" && contains(local.clusters, c)])
       error_message = "Every file in services/ must set \"cluster\" to a name from clusters.yaml (${join(", ", local.clusters)}). Missing or unknown in: ${join(", ", [for n, c in local.service_clusters : n if c == "unset" || !contains(local.clusters, c)])}."
+    }
+    # AWS trusts this workflow, so no wildcards, branches or other kinds of workflow
+    precondition {
+      condition     = alltrue([for s in values(local.services) : can(regex("^deploy-[a-z0-9-]+\\.ya?ml@v[0-9]+(\\.[0-9]+\\.[0-9]+)?$", s.workflow))])
+      error_message = "Every file in services/ must set \"workflow\" to a deploy workflow of mdg-github-workflow-central and its tag, e.g. deploy-ecs-service.yml@v1. Missing or wrong in: ${join(", ", [for n, s in local.services : n if !can(regex("^deploy-[a-z0-9-]+\\.ya?ml@v[0-9]+(\\.[0-9]+\\.[0-9]+)?$", s.workflow))])}."
     }
     precondition {
       condition     = !anytrue(flatten([for a in keys(local.services) : [for b in keys(local.services) : startswith(b, "${a}-")]]))
@@ -71,6 +76,7 @@ module "build_role" {
   providers = { aws = aws.shared }
 
   service      = each.key
+  workflow     = "mdg-github-workflow-central/.github/workflows/${replace(each.value.workflow, "@", "@refs/tags/")}"
   state_bucket = "mdg-org-terraform-infra-state-shared"
 }
 
@@ -101,7 +107,7 @@ resource "github_repository_file" "workflow" {
   repository          = module.service_repo[each.key].name
   branch              = "main"
   file                = local.workflow
-  content             = file("${local.template}/${local.workflow}")
+  content             = templatefile("${local.template}/${local.workflow}", { workflow = each.value.workflow })
   commit_message      = "Add ${local.workflow}"
   overwrite_on_create = true
 

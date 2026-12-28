@@ -1,3 +1,4 @@
-# The file name is the service name.
+name: auth-service # required: the repo and AWS names. Changing it replaces the service, including its images
 description: Mitdo Garden Auth Service
 cluster: mitdo # required: a name from clusters.yaml
+workflow: deploy-ecs-service.yml@v1 # required: a deploy workflow of mdg-github-workflow-central, and its tag
