@@ -46,6 +46,21 @@ provider "aws" {
   }
 }
 
+# Same account, in the region of the services
+provider "aws" {
+  alias               = "secrets"
+  region              = var.secrets_region
+  allowed_account_ids = [var.shared_account_id]
+
+  default_tags {
+    tags = {
+      Project     = "mdg"
+      Environment = "shared"
+      ManagedBy   = "terraform"
+    }
+  }
+}
+
 # Uses the PLATFORM_GITHUB_TOKEN secret of this repo
 provider "github" {
   owner = "mitdo-garden"

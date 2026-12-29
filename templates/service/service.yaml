@@ -11,7 +11,7 @@ replicas: 1
 env:
   LOG_LEVEL: info
 
-secrets: [] # names only; values live in Parameter Store: /mdg/<service>/<env>/<name>
+secrets: [] # names only; values live in Secrets Manager of the shared account: mdg/<service>/<env>
 
 environments: # only what differs from the values above
   prd:
