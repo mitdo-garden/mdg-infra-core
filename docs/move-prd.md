@@ -108,7 +108,7 @@ Approve prd. While it runs:
 2. Deploy **auth-service first**, then tempo-service, which reads its public keys. Use a new version, or Actions > ci-cd >
    Run workflow with env `prd`.
 3. The deploy copies the secrets from the shared account by itself. If one has no prd value yet, the
-   deploy stops and names it: see "Secrets" in the README of each service.
+   deploy waits up to 30 minutes for it: see "Secrets" in the README of each service.
 4. Copy the saved files into the new media bucket, with the same paths.
 
 ### 7. Check
