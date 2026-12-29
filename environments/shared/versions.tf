@@ -46,7 +46,7 @@ provider "aws" {
   }
 }
 
-# Same account, in the region of the services
+# Only here so Terraform can delete the unused Secrets Manager secrets and their key. Remove it after that run.
 provider "aws" {
   alias               = "secrets"
   region              = var.secrets_region

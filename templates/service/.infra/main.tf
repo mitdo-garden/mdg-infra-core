@@ -3,7 +3,7 @@
 # Tag of mdg-infra-terraform-modules used by every module here. Change it here to upgrade.
 variable "modules_version" {
   type    = string
-  default = "v0.21.0"
+  default = "v0.20.0"
   const   = true # allows use in module sources
 }
 
