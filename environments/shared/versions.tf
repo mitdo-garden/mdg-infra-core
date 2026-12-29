@@ -1,7 +1,7 @@
 # Tag of mdg-infra-terraform-modules used by every module in shared. Change it here to upgrade.
 variable "modules_version" {
   type    = string
-  default = "v0.18.0"
+  default = "v0.17.0"
   const   = true # allows use in module sources
 }
 
@@ -35,7 +35,7 @@ terraform {
 provider "aws" {
   alias               = "shared"
   region              = "ap-southeast-1"
-  allowed_account_ids = [var.shared_account_id]
+  allowed_account_ids = ["515048575106"]
 
   default_tags {
     tags = {

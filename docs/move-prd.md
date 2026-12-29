@@ -90,8 +90,7 @@ Change these in `mdg-infra-core` and push them together:
   address range, e.g. `10.20.0.0/16`, so the two VPCs can be connected later.
 - `environments/prd/main.tf`: add the TiDB endpoint for the new VPC, if you use one. Its `region` is the region of TiDB, not
   `var.region`, and its subnet must be in a zone that TiDB supports.
-- `environments/shared/variables.tf`: for a new account, change `prd` in `workload_account_ids`. It then may pull the images
-  and read the prd secrets.
+- `environments/shared/ecr.tf`: add a new account to `pull_accounts`.
 
 Approve prd. While it runs:
 
@@ -107,8 +106,7 @@ Approve prd. While it runs:
 1. If prd was live before, change `KMS_KID` for prd in `auth-service/service.yaml`: the new prd has a new signing key.
 2. Deploy **auth-service first**, then tempo-service, which reads its public keys. Use a new version, or Actions > ci-cd >
    Run workflow with env `prd`.
-3. The deploy copies the secrets from the shared account by itself. If one has no prd value yet, the
-   deploy waits up to 30 minutes for it: see "Secrets" in the README of each service.
+3. The first deploy pauses for the secrets. Enter them in Parameter Store, in the new account and region.
 4. Copy the saved files into the new media bucket, with the same paths.
 
 ### 7. Check

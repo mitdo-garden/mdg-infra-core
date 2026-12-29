@@ -1,7 +1,7 @@
 # Central Amazon ECR: one repository per file in services/.
 locals {
   repositories  = [for name in keys(local.services) : "mdg/${name}"]
-  pull_accounts = distinct(values(var.workload_account_ids)) # dev and prd
+  pull_accounts = ["276084501312"] # dev and prd
 }
 
 resource "aws_ecr_repository" "this" {
