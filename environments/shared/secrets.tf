@@ -1,4 +1,5 @@
-# Lets the pipeline of each service read its own secrets, kept here in the shared account.
+# Lets the pipeline of each service create and read its own secrets, kept here in the shared account.
+# It creates them without a value and can never change or delete one.
 # One role per service and env, so dev can never read the secrets of prd.
 locals {
   secret_readers = {
@@ -38,10 +39,18 @@ resource "aws_iam_role_policy" "secrets_read" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = ["ssm:GetParameter", "ssm:GetParameters"]
-      Resource = "arn:aws:ssm:${var.secrets_region}:${var.shared_account_id}:parameter/mdg/${each.value.service}/${each.value.env}/*"
-    }]
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:GetParameter", "ssm:GetParameters"]
+        Resource = "arn:aws:ssm:${var.secrets_region}:${var.shared_account_id}:parameter/mdg/${each.value.service}/${each.value.env}/*"
+      },
+      {
+        Effect    = "Allow"
+        Action    = "ssm:PutParameter"
+        Resource  = "arn:aws:ssm:${var.secrets_region}:${var.shared_account_id}:parameter/mdg/${each.value.service}/${each.value.env}/*"
+        Condition = { StringNotEquals = { "ssm:Overwrite" = "true" } } # create only
+      },
+    ]
   })
 }

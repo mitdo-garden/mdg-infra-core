@@ -107,8 +107,8 @@ Approve prd. While it runs:
 1. If prd was live before, change `KMS_KID` for prd in `auth-service/service.yaml`: the new prd has a new signing key.
 2. Deploy **auth-service first**, then tempo-service, which reads its public keys. Use a new version, or Actions > ci-cd >
    Run workflow with env `prd`.
-3. The deploy copies the secrets from the shared account by itself. Their prd values must be there first, in Parameter Store
-   in `eu-central-1`: see "Secrets" in the README of each service.
+3. The deploy copies the secrets from the shared account by itself. If one has no prd value yet, the
+   deploy stops and names it: see "Secrets" in the README of each service.
 4. Copy the saved files into the new media bucket, with the same paths.
 
 ### 7. Check
