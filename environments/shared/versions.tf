@@ -46,21 +46,6 @@ provider "aws" {
   }
 }
 
-# Only here so Terraform can delete the unused Secrets Manager secrets and their key. Remove it after that run.
-provider "aws" {
-  alias               = "secrets"
-  region              = var.secrets_region
-  allowed_account_ids = [var.shared_account_id]
-
-  default_tags {
-    tags = {
-      Project     = "mdg"
-      Environment = "shared"
-      ManagedBy   = "terraform"
-    }
-  }
-}
-
 # Uses the PLATFORM_GITHUB_TOKEN secret of this repo
 provider "github" {
   owner = "mitdo-garden"
